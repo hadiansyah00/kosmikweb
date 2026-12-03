@@ -1,0 +1,6 @@
+{
+  "name": "Kosmika Labs — Rekayasa AI & Portal Teknologi",
+  "description": "Studio rekayasa kecerdasan buatan, sistem orbital, portofolio teknologi modern, serta portal berita dan edukasi pemrograman berbahasa Indonesia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
