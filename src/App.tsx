@@ -12,6 +12,7 @@ import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import DisclaimerPage from './pages/DisclaimerPage';
+import CreativeCursor from './components/creative/CreativeCursor';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -24,7 +25,7 @@ function ScrollToTop() {
 function NotFoundPage() {
   return (
     <div className="flex min-h-[75vh] flex-col items-center justify-center bg-[#030712] px-6 pt-24 text-center">
-      <p className="font-mono text-sm text-sky-400">404</p>
+      <p className="font-mono text-sm text-amber-300">404</p>
       <h1 className="mt-2 font-display text-3xl font-bold text-white">
         Halaman Tidak Ditemukan
       </h1>
@@ -34,7 +35,7 @@ function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 rounded-lg bg-sky-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-300"
+        className="mt-6 rounded-lg bg-amber-300 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-200"
       >
         Kembali ke Beranda
       </Link>
@@ -46,6 +47,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <CreativeCursor />
+      {/* Subtle tactile film-grain texture across all pages */}
+      <div
+        aria-hidden="true"
+        className="cosmic-grain pointer-events-none fixed inset-0 z-[55] opacity-[0.032] mix-blend-overlay"
+      />
       <div className="flex min-h-screen flex-col bg-[#030712] text-slate-100">
         <Navbar />
 

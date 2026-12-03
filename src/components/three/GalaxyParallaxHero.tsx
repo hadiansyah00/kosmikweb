@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, MapPin, Sparkles } from 'lucide-react';
 import { HERO_ASSETS } from '../../data/projects';
 import {
   computeParallaxTransform,
@@ -10,13 +10,25 @@ import {
   SCROLL_LAYER_TARGETS,
   type ParallaxLayerParams,
 } from '../../utils/parallax';
-import type { ThreeClickEvent } from './CosmicNeuralCanvas';
+import type { CosmicAtmosphereMode, ThreeClickEvent } from './CosmicNeuralCanvas';
 import ForegroundRidgeCanvas from './ForegroundRidgeCanvas';
 import MonarchButterfly from './MonarchButterfly';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const CosmicNeuralCanvas = lazy(() => import('./CosmicNeuralCanvas'));
+
+const ATMOSPHERE_MODES: { id: CosmicAtmosphereMode; label: string; dotClass: string }[] = [
+  { id: 'nebula', label: 'Nebula', dotClass: 'bg-violet-400' },
+  { id: 'solaris', label: 'Solaris', dotClass: 'bg-amber-400' },
+  { id: 'aurora', label: 'Aurora', dotClass: 'bg-teal-300' },
+];
+
+const ATMOSPHERE_OVERLAYS: Record<CosmicAtmosphereMode, string> = {
+  nebula: 'from-violet-950/20 via-transparent to-[#030712]/40',
+  solaris: 'from-amber-900/35 via-orange-950/20 to-[#030712]/45',
+  aurora: 'from-teal-950/40 via-cyan-950/20 to-[#030712]/45',
+};
 
 const LAYER_CONFIGS: Record<string, ParallaxLayerParams> = {
   bg: { speedX: 0.035, speedY: 0.035, speedZ: 0, rotation: 0, distance: -150 },
@@ -43,15 +55,28 @@ export default function GalaxyParallaxHero() {
   const dragOrbitRef = useRef({ rotX: 0, rotY: 0 });
   const dragStateRef = useRef({ active: false, lastX: 0, lastY: 0, moved: false });
   const clickQueueRef = useRef<ThreeClickEvent[]>([]);
+  const atmosphereRef = useRef<CosmicAtmosphereMode>('nebula');
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const rippleCounterRef = useRef(0);
 
+  const [atmosphere, setAtmosphere] = useState<CosmicAtmosphereMode>('nebula');
   const [bgFailed, setBgFailed] = useState(false);
   const [activeOffset, setActiveOffset] = useState({ x: 0, y: 0 });
   const [clickCount, setClickCount] = useState(0);
   const [lastInteraction, setLastInteraction] = useState('idle');
   const [ripples, setRipples] = useState<ClickRipple[]>([]);
   const [clockLabel, setClockLabel] = useState(() => formatJakartaClock(new Date()));
+
+  const handleAtmosphereChange = (nextMode: CosmicAtmosphereMode) => {
+    atmosphereRef.current = nextMode;
+    setAtmosphere(nextMode);
+    setLastInteraction(`atmosphere-${nextMode}`);
+    clickQueueRef.current.push({
+      normX: 0,
+      normY: 0.08,
+      accent: nextMode === 'solaris' ? 'amber' : 'violet',
+    });
+  };
 
   // Live Jakarta clock updated every 30s
   useEffect(() => {
@@ -484,6 +509,12 @@ export default function GalaxyParallaxHero() {
         </div>
       </div>
 
+      {/* Z-2: Dynamic Atmospheric Color Grade responding to 3D Visual Mode */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b transition-colors duration-700 ${ATMOSPHERE_OVERLAYS[atmosphere]}`}
+      />
+
       {/* Z-3: Architectural Hairline Grid Frame (Transparent center so 3D WebGL shines clearly) */}
       <div
         data-scroll-layer="grid"
@@ -532,6 +563,7 @@ export default function GalaxyParallaxHero() {
             scrollProgressRef={scrollProgressRef}
             dragOrbitRef={dragOrbitRef}
             clickQueueRef={clickQueueRef}
+            atmosphereRef={atmosphereRef}
           />
         </Suspense>
       </div>
@@ -682,18 +714,18 @@ export default function GalaxyParallaxHero() {
       {/* Z-9A: Centered Interactive Studio Proposition + Primary CTA */}
       <div
         data-reveal="cta"
-        className="absolute inset-x-0 bottom-14 z-[9] mx-auto flex max-w-[660px] flex-col items-center px-5 text-center sm:bottom-18"
+        className="absolute inset-x-0 bottom-14 z-[9] mx-auto flex max-w-[680px] flex-col items-center px-5 text-center sm:bottom-18"
       >
-        <div className="rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(3,7,18,0.84)_0%,rgba(3,7,18,0.62)_62%,rgba(3,7,18,0)_100%)] px-6 py-4">
+        <div className="rounded-2xl bg-[radial-gradient(ellipse_at_center,rgba(3,7,18,0.86)_0%,rgba(3,7,18,0.64)_62%,rgba(3,7,18,0)_100%)] px-6 py-4">
           <p className="max-w-lg text-sm leading-relaxed text-slate-100 drop-shadow-[0_2px_10px_rgba(3,7,18,0.95)] sm:text-[15px]">
-            Merancang sistem kecerdasan buatan, arsitektur Rust berkinerja tinggi, dan portal edukasi
-            teknologi untuk era komputasi modern.
+            Merancang sistem kecerdasan buatan, arsitektur Rust berkinerja tinggi, dan antarmuka
+            visual interaktif untuk era komputasi modern.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-5">
             <Link
               to="/projects"
-              className="inline-flex items-center gap-2 rounded-lg bg-violet-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-150 hover:scale-[1.03] hover:bg-violet-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-300 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_8px_28px_rgba(251,191,36,0.22)] transition-all duration-150 hover:scale-[1.03] hover:bg-amber-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 whitespace-nowrap shrink-0"
             >
               <span>Jelajahi Studi Kasus</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -701,11 +733,47 @@ export default function GalaxyParallaxHero() {
 
             <Link
               to="/education"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-violet-100 underline-offset-4 transition-all duration-150 hover:text-amber-300 hover:underline active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-100 underline-offset-4 transition-all duration-150 hover:text-amber-300 hover:underline active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 whitespace-nowrap shrink-0"
             >
               <span>Akses Materi Edukasi</span>
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* Z-10A: Interactive 3D Atmosphere Mode Switcher HUD */}
+      <div
+        className="absolute left-1/2 top-20 z-[10] hidden -translate-x-1/2 sm:flex"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          role="group"
+          aria-label="Pilih atmosfer visual 3D"
+          className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-[#060916]/75 p-1 backdrop-blur-md"
+        >
+          <span className="inline-flex items-center gap-1.5 px-2.5 font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+            <Sparkles className="h-3 w-3 text-amber-300" aria-hidden="true" />
+            <span>3D Mood</span>
+          </span>
+          {ATMOSPHERE_MODES.map((mode) => {
+            const active = atmosphere === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => handleAtmosphereChange(mode.id)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] transition-all duration-150 ${
+                  active
+                    ? 'bg-white/14 text-white shadow-sm'
+                    : 'text-slate-400 hover:bg-white/6 hover:text-slate-200'
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${mode.dotClass}`} aria-hidden="true" />
+                <span>{mode.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -715,21 +783,21 @@ export default function GalaxyParallaxHero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[8] h-32 bg-gradient-to-t from-[#030712] via-[#030712]/75 to-transparent"
       />
 
-      {/* Z-10: Bottom Editorial Telemetry Bar */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[10] mx-auto flex max-w-[1280px] items-center justify-between px-6 font-mono text-[11px] tabular-nums text-violet-100/80 sm:px-10 sm:text-xs">
-        <span className="whitespace-nowrap">6°12&apos;31.7&quot;S</span>
+      {/* Z-10B: Bottom Editorial Telemetry Bar */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[10] mx-auto flex max-w-[1280px] items-center justify-between px-6 font-mono text-[11px] tabular-nums text-slate-300/80 sm:px-10 sm:text-xs">
+        <span className="whitespace-nowrap">6°12&apos;31.7&quot;S · SERET ORBIT 3D</span>
 
         <div className="flex items-center gap-2.5 whitespace-nowrap">
           <span className="inline-flex items-center gap-1.5 text-white">
-            <Clock className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
             <span>{clockLabel}</span>
           </span>
-          <span aria-hidden="true" className="hidden text-violet-400/50 sm:inline">
+          <span aria-hidden="true" className="hidden text-slate-500 sm:inline">
             |
           </span>
-          <span className="hidden items-center gap-1.5 text-violet-200/85 sm:inline-flex">
-            <MapPin className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
-            <span>Waktu di Jakarta, Indonesia</span>
+          <span className="hidden items-center gap-1.5 text-slate-300/85 sm:inline-flex">
+            <MapPin className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+            <span>Jakarta, Indonesia</span>
           </span>
         </div>
 

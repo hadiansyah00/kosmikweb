@@ -6,6 +6,8 @@ import {
   stepSpringImpulse,
 } from '../../utils/parallax';
 
+export type CosmicAtmosphereMode = 'nebula' | 'solaris' | 'aurora';
+
 export interface ThreeClickEvent {
   normX: number;
   normY: number;
@@ -17,7 +19,77 @@ interface CosmicNeuralCanvasProps {
   scrollProgressRef: React.RefObject<number>;
   dragOrbitRef: React.RefObject<{ rotX: number; rotY: number }>;
   clickQueueRef: React.RefObject<ThreeClickEvent[]>;
+  atmosphereRef?: React.RefObject<CosmicAtmosphereMode>;
 }
+
+const ATMOSPHERE_PALETTES: Record<
+  CosmicAtmosphereMode,
+  {
+    hemiSky: THREE.Color;
+    hemiGround: THREE.Color;
+    keyLight: THREE.Color;
+    rimLight: THREE.Color;
+    outerRing: THREE.Color;
+    outerEmissive: THREE.Color;
+    innerRing: THREE.Color;
+    innerEmissive: THREE.Color;
+    halo: THREE.Color;
+    core: THREE.Color;
+    coreEmissive: THREE.Color;
+    wire: THREE.Color;
+    sat: THREE.Color;
+    satEmissive: THREE.Color;
+  }
+> = {
+  nebula: {
+    hemiSky: new THREE.Color('#c4b5fd'),
+    hemiGround: new THREE.Color('#1e1b4b'),
+    keyLight: new THREE.Color('#fdba74'),
+    rimLight: new THREE.Color('#8b5cf6'),
+    outerRing: new THREE.Color('#a78bfa'),
+    outerEmissive: new THREE.Color('#6d28d9'),
+    innerRing: new THREE.Color('#fdba74'),
+    innerEmissive: new THREE.Color('#ea580c'),
+    halo: new THREE.Color('#c4b5fd'),
+    core: new THREE.Color('#312e81'),
+    coreEmissive: new THREE.Color('#5b21b6'),
+    wire: new THREE.Color('#ddd6fe'),
+    sat: new THREE.Color('#fed7aa'),
+    satEmissive: new THREE.Color('#f97316'),
+  },
+  solaris: {
+    hemiSky: new THREE.Color('#fde68a'),
+    hemiGround: new THREE.Color('#431407'),
+    keyLight: new THREE.Color('#fb923c'),
+    rimLight: new THREE.Color('#f59e0b'),
+    outerRing: new THREE.Color('#fbbf24'),
+    outerEmissive: new THREE.Color('#b45309'),
+    innerRing: new THREE.Color('#fda4af'),
+    innerEmissive: new THREE.Color('#be123c'),
+    halo: new THREE.Color('#fde68a'),
+    core: new THREE.Color('#7c2d12'),
+    coreEmissive: new THREE.Color('#ea580c'),
+    wire: new THREE.Color('#fef3c7'),
+    sat: new THREE.Color('#fef08a'),
+    satEmissive: new THREE.Color('#f59e0b'),
+  },
+  aurora: {
+    hemiSky: new THREE.Color('#99f6e4'),
+    hemiGround: new THREE.Color('#083344'),
+    keyLight: new THREE.Color('#38bdf8'),
+    rimLight: new THREE.Color('#14b8a6'),
+    outerRing: new THREE.Color('#5eead4'),
+    outerEmissive: new THREE.Color('#0f766e'),
+    innerRing: new THREE.Color('#7dd3fc'),
+    innerEmissive: new THREE.Color('#0284c7'),
+    halo: new THREE.Color('#bae6fd'),
+    core: new THREE.Color('#134e4a'),
+    coreEmissive: new THREE.Color('#0d9488'),
+    wire: new THREE.Color('#ccfbf1'),
+    sat: new THREE.Color('#bae6fd'),
+    satEmissive: new THREE.Color('#38bdf8'),
+  },
+};
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -66,6 +138,7 @@ export default function CosmicNeuralCanvas({
   scrollProgressRef,
   dragOrbitRef,
   clickQueueRef,
+  atmosphereRef,
 }: CosmicNeuralCanvasProps) {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -511,6 +584,25 @@ export default function CosmicNeuralCanvas({
         rootGroup.rotation.y = currentRotY + elapsedDrift * 0.03;
         starField.rotation.z = elapsedDrift * 0.008 + scrollP * 0.18;
 
+        // Smoothly transition 3D atmosphere colors when visual preset changes
+        const targetMode = atmosphereRef?.current ?? 'nebula';
+        const targetPal = ATMOSPHERE_PALETTES[targetMode];
+        const colorLerp = Math.min(1, dt * 4.5);
+        hemiLight.color.lerp(targetPal.hemiSky, colorLerp);
+        hemiLight.groundColor.lerp(targetPal.hemiGround, colorLerp);
+        keyLight.color.lerp(targetPal.keyLight, colorLerp);
+        rimLight.color.lerp(targetPal.rimLight, colorLerp);
+        outerRingMat.color.lerp(targetPal.outerRing, colorLerp);
+        outerRingMat.emissive.lerp(targetPal.outerEmissive, colorLerp);
+        innerRingMat.color.lerp(targetPal.innerRing, colorLerp);
+        innerRingMat.emissive.lerp(targetPal.innerEmissive, colorLerp);
+        haloRingMat.color.lerp(targetPal.halo, colorLerp);
+        coreMat.color.lerp(targetPal.core, colorLerp);
+        coreMat.emissive.lerp(targetPal.coreEmissive, colorLerp);
+        wireMat.color.lerp(targetPal.wire, colorLerp);
+        satMat.color.lerp(targetPal.sat, colorLerp);
+        satMat.emissive.lerp(targetPal.satEmissive, colorLerp);
+
         // Animate multi-part 3D orbital astrolabe continuously + reactively
         outerRing.rotation.z = elapsedDrift * 0.28 + spinKickVal * 1.4;
         innerRing.rotation.y = -elapsedDrift * 0.42 - spinKickVal * 1.8;
@@ -614,7 +706,7 @@ export default function CosmicNeuralCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [pointerRef, scrollProgressRef, dragOrbitRef, clickQueueRef]);
+  }, [pointerRef, scrollProgressRef, dragOrbitRef, clickQueueRef, atmosphereRef]);
 
   return (
     <div
